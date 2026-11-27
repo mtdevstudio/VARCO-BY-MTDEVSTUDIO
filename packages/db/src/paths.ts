@@ -1,9 +1,25 @@
-import { mkdirSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 
-/** Radice del monorepo (packages/db/src → ../../..). */
-const REPO_ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../..');
+/**
+ * Radice del monorepo: VARCO_ROOT, altrimenti la prima cartella che contiene
+ * pnpm-workspace.yaml risalendo dalla cartella corrente. Non usiamo import.meta.url
+ * perché i bundler (Next.js) lo riscrivono.
+ */
+function findRepoRoot(): string {
+  if (process.env.VARCO_ROOT) return resolve(process.env.VARCO_ROOT);
+  let dir = process.cwd();
+  for (;;) {
+    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return process.cwd();
+    dir = parent;
+  }
+}
+
+export const REPO_ROOT = findRepoRoot();
+
+export const migrationsDir = () => join(REPO_ROOT, 'packages', 'db', 'drizzle');
 
 /**
  * Cartella dati di Varco: database SQLite e screenshot.

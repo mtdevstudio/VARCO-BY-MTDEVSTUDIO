@@ -9,7 +9,7 @@
  *  - booleani come integer 0/1 (→ boolean)
  *  - nessuna funzione specifica di SQLite nelle query applicative.
  */
-import type { ImpactTotals, PageViolation, WidgetConfig } from '@varco/shared';
+import type { Dichiarazione, ImpactTotals, PageViolation, WidgetConfig } from '@varco/shared';
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
@@ -49,6 +49,8 @@ export const sites = sqliteTable(
       .$defaultFn(() => crypto.randomUUID().replace(/-/g, '')),
     widget_config: text('widget_config', { mode: 'json' }).$type<WidgetConfig>().notNull().default(sql`'{}'`),
     attivo: integer('attivo', { mode: 'boolean' }).notNull().default(true),
+    /** Bozza della dichiarazione di accessibilità (campi del modulo + testo modificato). */
+    dichiarazione: text('dichiarazione', { mode: 'json' }).$type<Dichiarazione>(),
     creato_il: ts('creato_il').notNull().$defaultFn(now),
   },
   (t) => [
@@ -123,6 +125,11 @@ export const issues = sqliteTable(
       .references(() => sites.id, { onDelete: 'cascade' }),
     /** sha256(rule_id | url normalizzato | snippet normalizzato), calcolato dal worker */
     fingerprint: text('fingerprint').notNull(),
+    /**
+     * Chiave del "problema di template": sha256(rule_id | snippet normalizzato), SENZA url.
+     * Lo stesso elemento ripetuto su più pagine (header, footer…) ha lo stesso gruppo.
+     */
+    gruppo: text('gruppo'),
     rule_id: text('rule_id').notNull(),
     impatto: text('impatto', { enum: IMPATTI }).notNull(),
     /** informativo, aggiornato a ogni scansione */
@@ -143,6 +150,7 @@ export const issues = sqliteTable(
     uniqueIndex('issues_site_fingerprint_uq').on(t.site_id, t.fingerprint),
     index('issues_site_stato_idx').on(t.site_id, t.stato),
     index('issues_site_rule_idx').on(t.site_id, t.rule_id),
+    index('issues_site_gruppo_idx').on(t.site_id, t.gruppo),
     check('issues_stato_ck', inList('stato', ISSUE_STATI)),
     check('issues_impatto_ck', inList('impatto', IMPATTI)),
   ],

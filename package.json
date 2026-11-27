@@ -8,8 +8,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "pnpm --filter @varco/worker start",
+    "start": "node scripts/start.mjs",
+    "dev": "pnpm --filter @varco/dashboard dev",
+    "build": "pnpm --filter @varco/dashboard build",
     "worker": "pnpm --filter @varco/worker run cli",
+    "varco": "node scripts/varco.mjs",
     "db:generate": "pnpm --filter @varco/db run generate",
     "test": "pnpm -r run test",
     "typecheck": "pnpm -r run typecheck"

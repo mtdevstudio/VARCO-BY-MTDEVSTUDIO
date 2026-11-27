@@ -41,4 +41,35 @@ export interface WidgetConfig {
   [k: string]: unknown;
 }
 
+/** Campi del modulo della dichiarazione di accessibilità (soggetti privati, EAA / D.Lgs. 82/2022). */
+export interface DichiarazioneCampi {
+  ragione_sociale: string;
+  partita_iva: string;
+  sede: string;
+  sito: string;
+  /** Tipo di servizio rientrante nell'EAA (e-commerce, bancario, trasporti…). */
+  tipo_servizio: string;
+  descrizione_servizio: string;
+  stato: 'conforme' | 'parzialmente_conforme' | 'non_conforme';
+  standard: string;
+  metodo_automatico: boolean;
+  metodo_manuale: boolean;
+  data_valutazione: string;
+  contenuti_non_accessibili: string;
+  deroghe: string;
+  alternative: string;
+  email_contatto: string;
+  telefono_contatto: string;
+  tempi_risposta: string;
+  autorita_vigilanza: string;
+  data_redazione: string;
+}
+
+export interface Dichiarazione {
+  campi: DichiarazioneCampi;
+  /** Testo finale, modificabile a mano dopo la generazione. */
+  testo: string;
+  aggiornata_il: string;
+}
+
 export const emptyTotals = (): ImpactTotals => ({ critical: 0, serious: 0, moderate: 0, minor: 0 });

@@ -53,6 +53,7 @@ export function failStuckScans(db: Db, olderThanMinutes = 0): number {
 
 export interface IssueInput {
   fingerprint: string;
+  gruppo: string;
   rule_id: string;
   impatto: NewIssue['impatto'];
   selettore: string;
@@ -114,6 +115,7 @@ export function applyIssues(db: Db, siteId: string, scanId: string, urlOk: strin
         .onConflictDoUpdate({
           target: [issues.site_id, issues.fingerprint],
           set: {
+            gruppo: sql`excluded.gruppo`,
             selettore: sql`excluded.selettore`,
             html_snippet: sql`excluded.html_snippet`,
             failure_summary: sql`excluded.failure_summary`,

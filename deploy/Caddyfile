@@ -1,0 +1,21 @@
+# Esempio di configurazione Caddy per Varco sulla VPS.
+# Caddy ottiene e rinnova automaticamente il certificato HTTPS (Let's Encrypt).
+# Prerequisiti: il record DNS di VARCO_DOMINIO punta alla VPS e le porte 80/443 sono aperte.
+
+{$VARCO_DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+
+	# Il report PDF può richiedere qualche secondo.
+	reverse_proxy dashboard:3000 {
+		transport http {
+			read_timeout 120s
+		}
+	}
+}

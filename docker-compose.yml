@@ -1,18 +1,33 @@
-# Varco sulla VPS.
-# Fase 1: solo il worker. Nella Fase 2 si aggiungono la dashboard e il reverse proxy (Caddy).
+# Varco sulla VPS: worker + dashboard (+ Caddy opzionale per HTTPS).
 #
-#   cp .env.example .env     # e modifica i valori
-#   docker compose up -d --build
-#   docker compose run --rm worker site list      # qualsiasi comando della CLI
+#   cp .env.example .env
+#   pnpm varco hash-password        # (sul tuo computer) e copia le due righe nel .env
+#   docker compose --profile caddy up -d --build
+#
+# Senza il profilo "caddy" la dashboard resta raggiungibile solo da 127.0.0.1:3000 della VPS
+# (es. tramite tunnel SSH: ssh -L 3000:127.0.0.1:3000 utente@vps).
+
+x-varco: &varco
+  build: .
+  image: varco:latest
+  restart: unless-stopped
+  init: true
+  env_file: .env
+  volumes:
+    - varco-data:/data
+  # Chromium usa molta memoria condivisa: senza shm_size le pagine pesanti vanno in crash.
+  shm_size: 512m
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
 
 services:
   worker:
-    build:
-      context: .
-      dockerfile: apps/worker/Dockerfile
-    restart: unless-stopped
-    init: true
-    env_file: .env
+    <<: *varco
+    working_dir: /app/apps/worker
+    command: ["node", "--import", "tsx", "src/cli.ts", "run"]
     environment:
       VARCO_DATA_DIR: /data
       VARCO_BACKUP_DIR: /backups
@@ -21,15 +36,45 @@ services:
     volumes:
       - varco-data:/data
       - ./backups:/backups
-    # Chromium usa molta memoria condivisa: senza shm_size le pagine pesanti vanno in crash.
-    shm_size: 512m
+    # Aumenta se alzi VARCO_CONCURRENCY.
     mem_limit: 1536m
     memswap_limit: 1536m
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "3"
+
+  dashboard:
+    <<: *varco
+    working_dir: /app/apps/dashboard
+    command: ["node", "scripts/serve.mjs", "start"]
+    environment:
+      VARCO_DATA_DIR: /data
+      # Nel container ascolta su tutte le interfacce: serve VARCO_ADMIN_PASSWORD,
+      # altrimenti la dashboard si rifiuta di partire.
+      VARCO_HOST: 0.0.0.0
+      VARCO_PORT: "3000"
+      VARCO_TRUST_PROXY: "true"
+      VARCO_COOKIE_SECURE: "true"
+    ports:
+      # Esposta solo sul localhost della VPS; dall'esterno si passa da Caddy.
+      - "127.0.0.1:3000:3000"
+    mem_limit: 1024m
+    memswap_limit: 1024m
+
+  caddy:
+    image: caddy:2
+    profiles: ["caddy"]
+    restart: unless-stopped
+    depends_on: [dashboard]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      VARCO_DOMINIO: ${VARCO_DOMINIO:?Imposta VARCO_DOMINIO nel .env (es. varco.mtdevstudio.it)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
 
 volumes:
   varco-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+/* Palette MTDevStudio. Le combinazioni usate rispettano almeno 4,5:1. */
+@theme {
+  --color-navy: #0a0f1f;
+  --color-navy-2: #151b2e;
+  --color-panna: #f4f2ed;
+  --color-oro: #f7b828;
+  --color-inchiostro: #0a0f1f;
+  --color-grigio: #4a5263;
+  --color-bordo: #d6d3cb;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-panna);
+    color: var(--color-inchiostro);
+  }
+  :focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Classi riutilizzabili (Tailwind 4: @utility, così si possono comporre con @apply). */
+@utility card { @apply rounded-xl border border-bordo bg-white p-5 shadow-sm; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-navy text-white hover:bg-navy-2; }
+@utility btn-oro { @apply btn bg-oro text-navy hover:bg-[#e5a714]; }
+@utility btn-secondary { @apply btn border border-bordo bg-white text-inchiostro hover:bg-panna; }
+@utility btn-danger { @apply btn border border-red-700 bg-white text-red-800 hover:bg-red-50; }
+@utility field-label { @apply mb-1 block text-sm font-semibold; }
+@utility field-hint { @apply mt-1 block text-sm text-grigio; }
+@utility input { @apply block w-full rounded-lg border border-[#8a8f9b] bg-white px-3 py-2 text-sm text-inchiostro; }
+@utility link { @apply font-medium text-[#1d4ed8] underline hover:text-navy; }
+@utility table {
+  @apply w-full border-collapse text-left text-sm;
+  & th { @apply border-b border-bordo px-3 py-2 font-semibold; }
+  & td { @apply border-b border-bordo px-3 py-2 align-top; }
+}
+@utility snippet { @apply block max-h-48 overflow-auto rounded-lg bg-navy p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-[#e8eaf0]; }
+@utility sr-only-focusable {
+  &:not(:focus) { @apply sr-only; }
+}

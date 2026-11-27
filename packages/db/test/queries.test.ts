@@ -12,7 +12,7 @@ let db: Db;
 let siteId: string;
 
 const issue = (fp: string, url = 'https://a.it/'): IssueInput => ({
-  fingerprint: fp, rule_id: 'color-contrast', impatto: 'serious', selettore: `#${fp}`, url,
+  fingerprint: fp, gruppo: `g-${fp}`, rule_id: 'color-contrast', impatto: 'serious', selettore: `#${fp}`, url,
   html_snippet: `<p id="${fp}">x</p>`, failure_summary: null, occorrenze: 1,
 });
 
@@ -82,5 +82,16 @@ describe('applyIssues', () => {
   it('retention: oltre le ultime N scansioni completate', () => {
     const all = db.select().from(scans).where(eq(scans.stato, 'completata')).all();
     expect(scansBeyondRetention(db, siteId, 2)).toHaveLength(all.length - 2);
+  });
+});
+
+describe('gruppi', () => {
+  it('backfill al riavvio per le issue senza gruppo', async () => {
+    const { issueGroupKey } = await import('../src/groups');
+    db.update(issues).set({ gruppo: null }).run();
+    closeDb();
+    db = openDb(join(dir, 'test.db'));
+    const rows = db.select().from(issues).all();
+    expect(rows.every((r) => r.gruppo === issueGroupKey(r.rule_id, r.html_snippet))).toBe(true);
   });
 });

@@ -1,7 +1,11 @@
 **/node_modules
 **/.next
 **/out
+**/test-results
+**/playwright-report
+apps/dashboard/e2e/.data
 data
 backups
 .env
 .git
+deploy/caddy/data

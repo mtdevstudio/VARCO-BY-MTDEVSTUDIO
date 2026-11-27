@@ -22,9 +22,11 @@ export function enqueueAllActiveSites(db: Db): number {
 export async function runWorker(db: Db, cfg: Config): Promise<void> {
   let stopping = false;
   let wake: (() => void) | null = null;
+  let timer: NodeJS.Timeout | undefined;
   const stop = () => {
     if (!stopping) log.info('Arresto richiesto: termino dopo la scansione in corso');
     stopping = true;
+    clearTimeout(timer);
     wake?.();
   };
   process.on('SIGINT', stop);
@@ -66,7 +68,7 @@ export async function runWorker(db: Db, cfg: Config): Promise<void> {
     }
     await new Promise<void>((r) => {
       wake = r;
-      setTimeout(r, cfg.pollIntervalMs);
+      timer = setTimeout(r, cfg.pollIntervalMs);
     });
     wake = null;
   }

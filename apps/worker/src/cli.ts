@@ -1,4 +1,4 @@
-import { clients, dbFile, openDb, scans, sites } from '@varco/db';
+import { clients, closeDb, dbFile, openDb, scans, sites } from '@varco/db';
 import { desc, eq } from 'drizzle-orm';
 import { parseArgs } from 'node:util';
 import { runBackup } from './backup';
@@ -74,7 +74,9 @@ async function main() {
     }
     case 'run':
       log.info(`Database: ${dbFile()}`);
-      return runWorker(openDb(), config);
+      await runWorker(openDb(), config);
+      closeDb();
+      process.exit(0);
     case 'backup':
       await runBackup(config);
       return;

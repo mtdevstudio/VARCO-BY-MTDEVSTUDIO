@@ -1,5 +1,5 @@
 import { emptyTotals, siteScore, type ImpactTotals } from '@varco/shared';
-import type { IssueInput } from '@varco/db';
+import { issueGroupKey, type IssueInput } from '@varco/db';
 import type { Config } from './config';
 import { discoverPages, playwrightFetcher, playwrightLinkExtractor, type DiscoverResult } from './crawler';
 import { analyzePage, launchBrowser, newScanContext, type PageResult } from './analyzer';
@@ -52,6 +52,7 @@ export function collectIssues(pagine: PageResult[]): IssueInput[] {
         }
         map.set(n.fingerprint, {
           fingerprint: n.fingerprint,
+          gruppo: issueGroupKey(v.rule_id, n.html),
           rule_id: v.rule_id,
           impatto: n.impatto,
           selettore: n.selettore,

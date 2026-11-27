@@ -1,13 +1,11 @@
 import Database from 'better-sqlite3';
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { fileURLToPath } from 'node:url';
-import { dbFile } from './paths';
+import { backfillIssueGroups } from './groups';
+import { dbFile, migrationsDir } from './paths';
 import * as schema from './schema';
 
 export type Db = BetterSQLite3Database<typeof schema>;
-
-const MIGRATIONS = fileURLToPath(new URL('../drizzle', import.meta.url));
 
 let instance: { db: Db; sqlite: Database.Database } | null = null;
 
@@ -23,7 +21,8 @@ export function openDb(file = dbFile()): Db {
   sqlite.pragma('busy_timeout = 5000');
   sqlite.pragma('synchronous = NORMAL');
   const db = drizzle(sqlite, { schema });
-  migrate(db, { migrationsFolder: MIGRATIONS });
+  migrate(db, { migrationsFolder: migrationsDir() });
+  backfillIssueGroups(db);
   instance = { db, sqlite };
   return db;
 }
