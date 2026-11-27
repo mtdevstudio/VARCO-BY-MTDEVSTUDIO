@@ -1,0 +1,26 @@
+{
+  "name": "@varco/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cli": "tsx --env-file-if-exists=../../.env src/cli.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/cli.ts run",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@varco/db": "workspace:*",
+    "@varco/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "node-cron": "^4.2.1",
+    "playwright": "1.63.0",
+    "tsx": "^4.20.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

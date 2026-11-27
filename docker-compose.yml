@@ -1,0 +1,35 @@
+# Varco sulla VPS.
+# Fase 1: solo il worker. Nella Fase 2 si aggiungono la dashboard e il reverse proxy (Caddy).
+#
+#   cp .env.example .env     # e modifica i valori
+#   docker compose up -d --build
+#   docker compose run --rm worker site list      # qualsiasi comando della CLI
+
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      VARCO_DATA_DIR: /data
+      VARCO_BACKUP_DIR: /backups
+      VARCO_CRON_ENABLED: "true"
+      VARCO_BACKUP_ENABLED: "true"
+    volumes:
+      - varco-data:/data
+      - ./backups:/backups
+    # Chromium usa molta memoria condivisa: senza shm_size le pagine pesanti vanno in crash.
+    shm_size: 512m
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  varco-data:

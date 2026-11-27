@@ -1,0 +1,17 @@
+{
+  "name": "varco",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Varco — monitoraggio e miglioramento dell'accessibilità web",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "pnpm --filter @varco/worker start",
+    "worker": "pnpm --filter @varco/worker run cli",
+    "db:generate": "pnpm --filter @varco/db run generate",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm -r run typecheck"
+  }
+}
